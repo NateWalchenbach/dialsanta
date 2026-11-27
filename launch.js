@@ -186,9 +186,47 @@
   });
   const saleDay = displayDate.format(new Date('2026-11-27T12:00:00Z'));
   const regularDay = displayDate.format(new Date('2026-11-28T12:00:00Z'));
+  const banner = document.getElementById('black-friday-sale');
+  const startsAt = Date.parse('2026-11-27T08:00:00Z');
+  const endsAt = Date.parse('2026-11-28T08:00:00Z');
+  let boundaryTimer;
+  function showBanner(day, now) {
+    if (!banner) return;
+    clearTimeout(boundaryTimer);
+    const onSale = day === '2026-11-27';
+    if (onSale && banner.hidden) {
+      const locale = document.documentElement.lang || 'en';
+      const minutes = new Intl.NumberFormat(locale, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
+      const price = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' });
+      const country = new Intl.DisplayNames([locale], { type: 'region' }).of('US');
+      document.getElementById('bf-sale-scope').textContent = 'App Store · ' + country + ' · ' + saleDay;
+      const packs = [];
+      for (const card of document.querySelectorAll('.price-card')) {
+        const link = card.querySelector('[data-download^="pack-"]');
+        const amount = card.querySelector('.us-price-dates')?.dataset.sale;
+        if (!link || !amount) return;
+        const item = document.createElement('li');
+        const quantity = document.createElement('bdi');
+        quantity.textContent = minutes.format(Number(link.dataset.download.slice(5)));
+        const cost = document.createElement('b');
+        cost.textContent = price.format(Number(amount));
+        item.append(quantity, ' ', cost);
+        packs.push(item);
+      }
+      if (!packs.length) return;
+      document.getElementById('bf-sale-packs').replaceChildren(...packs);
+    }
+    banner.hidden = !onSale;
+    const next = now < startsAt ? startsAt : endsAt;
+    if (next > now && next - now <= 2147483647) {
+      boundaryTimer = setTimeout(showPrices, next - now);
+    }
+  }
   function showPrices() {
-    const parts = Object.fromEntries(dayFormat.formatToParts(new Date()).map(p => [p.type, p.value]));
+    const now = new Date();
+    const parts = Object.fromEntries(dayFormat.formatToParts(now).map(p => [p.type, p.value]));
     const day = [parts.year, parts.month, parts.day].join('-');
+    showBanner(day, now.getTime());
     for (const card of document.querySelectorAll('.price-card')) {
       const price = card.querySelector('.pack-price');
       const note = card.querySelector('.us-price-dates');
