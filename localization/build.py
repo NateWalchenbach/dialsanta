@@ -118,7 +118,9 @@ def decorate(soup, lang, page, catalog, english):
         script=soup.new_tag('script',src=f'/{asset}?v={asset_version}',defer='');anchor.insert_after(script);anchor=script
     for script in soup.select('script[src]'):
         asset=script['src'].split('?')[0]
-        if asset in ('/acquisition.js','/meta-pixel.js','/purchase.js'):
+        if asset == '/purchase.js':
+            script['src'] = '/purchase.js?v=20261126-receipts'
+        elif asset in ('/acquisition.js','/meta-pixel.js'):
             script['src']=f'{asset}?v={VERSION}'
     soup.head.append(soup.new_tag('link',rel='stylesheet',href=f'/localization.css?v={VERSION}'))
     add_language_chrome(soup,lang,page,catalog,english)

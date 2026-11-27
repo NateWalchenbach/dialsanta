@@ -68,11 +68,13 @@ for(const referrer of ['https://external.example/person/private','https://extern
  const e=env('acquisition.js',{storage:allow,referrer});eq(e.scripts.length,0);eq(e.sent.length,1);
 }
 (async()=>{
- const offline=env('purchase.js',{url:'https://dialsanta.app/hi/purchase.html',lang:'hi',offline:true,messages:{'Could not check purchase availability.':'खरीदारी की उपलब्धता नहीं जाँची जा सकी।','Could not connect. Please try again.':'कनेक्ट नहीं हो सका। फिर कोशिश करें।'}});
- await new Promise(setImmediate);eq(offline.ctx.document.getElementById('purchase-status').textContent,'खरीदारी की उपलब्धता नहीं जाँची जा सकी।');eq(offline.ctx.document.getElementById('purchase-error').textContent,'कनेक्ट नहीं हो सका। फिर कोशिश करें।');eq(offline.ctx.document.getElementById('purchase-content').hidden,true);eq(offline.sent.length,1);eq(offline.sent[0].url.endsWith('/web/config'),true);
+ for (const query of ['', '?pack=pack_12', '?cancelled=1', '?session_id=invalid']) {
+  const retired=env('purchase.js',{url:'https://dialsanta.app/hi/purchase.html'+query,lang:'hi',offline:true});
+  eq(retired.sent.length,0);eq(retired.ctx.document.getElementById('purchase-content').hidden,true);
+ }
  for(const [lang,call] of [['nb','no'],['zh-Hans','zh'],['zh-Hant','zh']]){
-  const messages={'Check your email for your verification code.':'translated-status-'+lang,'Sent to {email}. Your code expires in 10 minutes.':'translated-{email}','Step 2 of 2 · Your email is verified':'translated-verified-'+lang};
-  const e=env('purchase.js',{url:'https://dialsanta.app/'+lang+'/purchase.html?pack=minutes12',lang,messages,reply:url=>url.endsWith('/web/config')?{purchasesEnabled:true,packs:[{id:'minutes12',minutes:12,amountCents:599}]}:url.endsWith('/auth/verify')?{token:'synthetic-test-token',email:'adult@example.invalid'}:url.endsWith('/web/account')?{email:'adult@example.invalid'}:{ok:true}});
+  const messages={'Check your email for your verification code.':'translated-status-'+lang,'Sent to {email}. Your code expires in 10 minutes.':'translated-{email}','Payment confirmed':'translated-verified-'+lang};
+  const e=env('purchase.js',{url:'https://dialsanta.app/'+lang+'/purchase.html?session_id=cs_test_ABC123',lang,messages,reply:url=>url.endsWith('/auth/verify')?{token:'synthetic-test-token',email:'adult@example.invalid'}:url.endsWith('/web/checkout/cs_test_ABC123')?{status:'credited',email:'adult@example.invalid',minutes:12}:{ok:true}});
   await new Promise(setImmediate);e.ctx.document.getElementById('email').value=' ADULT@EXAMPLE.INVALID ';e.fire('email-form','submit',{preventDefault(){},submitter:{disabled:false}});await new Promise(setImmediate);
   const request=e.sent.find(x=>x.url.endsWith('/auth/request-code'));eq(request.body.language,call);eq(request.body.uiLanguage,lang);eq(request.body.email,'adult@example.invalid');eq(Object.keys(request.body).sort().join(),'email,language,uiLanguage');eq(e.ctx.document.getElementById('purchase-status').textContent,'translated-status-'+lang);eq(e.ctx.document.getElementById('code-sent-to').textContent,'translated-adult@example.invalid');eq(e.sent.some(x=>x.url.endsWith('/web/checkout')),false);
   e.ctx.document.getElementById('code').value=' 123456 ';e.fire('code-form','submit',{preventDefault(){},submitter:{disabled:false}});await new Promise(setImmediate);

@@ -175,3 +175,37 @@
     new IntersectionObserver(entries => { finalVisible = entries[0].isIntersecting;update(); }, { threshold: 0 }).observe(ending);
   }
 })();
+
+// The pricing cards show the U.S. storefront. Apple's one-day promotion uses Pacific dates.
+(() => {
+  const dayFormat = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles', month: '2-digit', day: '2-digit', year: 'numeric'
+  });
+  const displayDate = new Intl.DateTimeFormat(document.documentElement.lang || 'en', {
+    month: 'short', day: 'numeric', timeZone: 'UTC'
+  });
+  const saleDay = displayDate.format(new Date('2026-11-27T12:00:00Z'));
+  const regularDay = displayDate.format(new Date('2026-11-28T12:00:00Z'));
+  function showPrices() {
+    const parts = Object.fromEntries(dayFormat.formatToParts(new Date()).map(p => [p.type, p.value]));
+    const day = [parts.year, parts.month, parts.day].join('-');
+    for (const card of document.querySelectorAll('.price-card')) {
+      const price = card.querySelector('.pack-price');
+      const note = card.querySelector('.us-price-dates');
+      if (!price || !note) continue;
+      const beforeSale = day < '2026-11-27';
+      const afterSale = day >= '2026-11-28';
+      const regular = note.dataset.regular;
+      const sale = note.dataset.sale;
+      price.lastChild.nodeValue = afterSale ? regular : beforeSale ? note.dataset.before : sale;
+      note.hidden = afterSale;
+      if (!afterSale) {
+        note.textContent = (beforeSale ? saleDay + ' · US$' + sale + '   /   ' : '')
+          + regularDay + ' · US$' + regular;
+      }
+    }
+  }
+  showPrices();
+  window.addEventListener('pageshow', showPrices);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) showPrices(); });
+})();
