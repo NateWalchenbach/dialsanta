@@ -115,6 +115,8 @@ def decorate(soup, lang, page, catalog, english):
     anchor=charset
     for asset in ('language-registry.js','language.js',f'i18n/{lang}.js'):
         asset_version = '20261107-language-preference' if asset == 'language.js' else VERSION
+        if page == 'index' and asset.startswith('i18n/'):
+            asset_version = '20261216-pip'
         script=soup.new_tag('script',src=f'/{asset}?v={asset_version}',defer='');anchor.insert_after(script);anchor=script
     for script in soup.select('script[src]'):
         asset=script['src'].split('?')[0]

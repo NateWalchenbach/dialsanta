@@ -132,8 +132,8 @@
   const characters = {
     santa: ['Santa', 'He knows their name, hears their wishes, and answers their wonderfully important questions.', 'Santa is included. Live calls use purchased minutes.'],
     mrsclaus: ['Mrs. Claus', 'A warm hello from the North Pole kitchen. A little kindness, a little laughter, and plenty to talk about.', 'Available with a US$0.99 in-app unlock. Calls also use purchased minutes.'],
-    comet: ['Comet', 'An energetic friend from Santa’s reindeer crew, ready for a little North Pole silliness.', 'Available with a US$0.99 in-app unlock. Calls also use purchased minutes.'],
-    pip: ['Pip', 'A little elf with a very big Christmas spirit.', 'This friend is coming soon. You can already call Santa, Mrs. Claus and Comet in the app.'],
+    comet: ['Comet', 'An energetic friend from Santa’s reindeer crew, ready for a little North Pole silliness.', 'Available with a US$0.99 in-app unlock. Calls also use purchased minutes.', 'Comet currently speaks English.'],
+    pip: ['Pip', 'A little elf with a very big Christmas spirit.', 'Available with a US$0.99 in-app unlock. Calls also use purchased minutes.', 'Pip currently speaks English.'],
     crumble: ['Crumble', 'The sweetest friend in the North Pole.', 'This friend is coming soon. You can already call Santa, Mrs. Claus and Comet in the app.'],
     flurry: ['Flurry', 'A little snow. A little silliness. A lot of Christmas magic.', 'This friend is coming soon. You can already call Santa, Mrs. Claus and Comet in the app.']
   };
@@ -144,7 +144,7 @@
     if (!characters[id]) return;
     if (!characterDialog?.showModal) { location.assign(store); return; }
     characterOpener = button;
-    const [name, description, availability] = characters[id];
+    const [name, description, availability, language] = characters[id];
     const content = document.getElementById('character-content');
     content.replaceChildren();
     const img = document.createElement('img');
@@ -152,7 +152,7 @@
     img.alt = t(name);img.width = 384;img.height = 576;content.append(img);
     const heading = document.createElement('h2');heading.id = 'character-title';heading.textContent = t(name);content.append(heading);
     const text = document.createElement('p');text.textContent = t(description);content.append(text);
-    const note = document.createElement('p');note.className = 'character-availability';note.textContent = t(availability) + (id === 'comet' ? ' ' + t('Comet currently speaks English.') : '');content.append(note);
+    const note = document.createElement('p');note.className = 'character-availability';note.textContent = t(availability) + (language ? ' ' + t(language) : '');content.append(note);
     const link = document.createElement('a');link.className = 'download-button';link.href = store;link.dataset.download = `character-${id}`;link.textContent = t('Download for iPhone');content.append(link);
     const illustration = document.createElement('p');illustration.className = 'illustration-note';illustration.textContent = t('Character illustration');content.append(illustration);
     characterDialog.showModal();characterDialog.querySelector('[data-close]').focus();
